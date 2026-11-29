@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b1410">
+<title>מכרה המילים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a block-world adventure for an 8-year-old: dig, find, build
+   IDEA: a pixel mine shaft where every right letter breaks one block, and every word adds a piece to a house
+   PICTURE: the stage: sky, grass, a shaft with the word carved down its walls, the house growing on the left
+   COLOUR and TYPE: grass green, dirt brown, stone grey, sunset orange; Rubik heavy on bevelled stone buttons
+   LAYOUT: one column: title, world, buttons, on-screen keyboard */
+:root{color-scheme:dark;--bg:#1b1410;--panel:#2b2420;--ink:#fff8ec;--soft:#c9b9a2;--grass:#5fa83a;--gem:#ff5c93;--sun:#ffd23f;--red:#ff6b5b;--stone:#7d7d7d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,Arial,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:740px;margin:auto;padding:14px max(3vw,10px) 30px}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.head h1{flex:1;margin:0;font-size:clamp(28px,6.5vw,40px);font-weight:900;line-height:1.05;color:var(--sun);text-shadow:3px 3px 0 #7a4a10}
+.card{background:var(--panel);border:4px solid #120d0a;box-shadow:inset 0 0 0 3px #3f352e;padding:clamp(16px,4vw,26px)}
+.story{background:#3a5f24;border:3px solid #1f3a12;padding:12px 16px;font-weight:700;margin-bottom:18px}
+h2{margin:0 0 6px;font-size:22px}
+.note{color:var(--soft);font-size:15px;margin:4px 0 10px}
+textarea{width:100%;min-height:220px;border:3px solid #120d0a;background:#16110e;color:var(--ink);font:19px/1.75 Rubik,Arial,sans-serif;padding:10px 14px;direction:rtl}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--grass);flex:none;margin-top:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.btn{min-height:50px;padding:10px 20px;font-weight:800;display:inline-flex;align-items:center;gap:8px;background:#8b8b8b;color:#1a1a1a;
+ border:3px solid #111;box-shadow:inset 3px 3px 0 #b9b9b9,inset -3px -3px 0 #5a5a5a}
+.btn:active{box-shadow:inset -3px -3px 0 #b9b9b9,inset 3px 3px 0 #5a5a5a}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.go{background:#4f9a2e;color:#fff;box-shadow:inset 3px 3px 0 #7ccc54,inset -3px -3px 0 #2f6018;text-shadow:2px 2px 0 #1f3a12}
+.pill{min-height:44px;padding:8px 14px}
+.stage{position:relative;width:100%;overflow:hidden;border:4px solid #120d0a;direction:ltr;image-rendering:pixelated;transition:background 1s}
+.b{position:absolute;background-size:100% 100%;image-rendering:pixelated;display:grid;place-items:center;font-weight:900;color:var(--sun);text-shadow:0 0 8px rgba(255,210,63,.9),2px 2px 0 #000}
+.b.nxt{outline:3px solid #fff;outline-offset:-3px;animation:blink 1s infinite;z-index:2}
+@keyframes blink{50%{outline-color:var(--sun)}}
+.b .ghost{opacity:.85;color:#fff;text-shadow:0 0 10px #fff}
+.b.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.b.pop{animation:grow .45s cubic-bezier(.3,1.7,.5,1)}@keyframes grow{from{transform:scale(0)}}
+.sun{position:absolute;background:var(--sun);box-shadow:0 0 30px rgba(255,210,63,.8);transition:top 1s,background 1s}
+.star{position:absolute;width:3px;height:3px;background:#fff;transition:opacity 1s}
+.cloud{position:absolute;background:#fff;opacity:.9;animation:drift 40s linear infinite}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(110vw)}}
+.miner{position:absolute;z-index:4;transition:top .3s cubic-bezier(.4,1.4,.6,1),left .3s}
+.miner .arm{transform-origin:9.5px 7px;transform-box:view-box}
+.miner.dig .arm{animation:swing .28s}@keyframes swing{50%{transform:rotate(-70deg)}}
+.miner.shake{animation:sh .4s}
+.hud{position:absolute;top:6px;left:6px;right:6px;display:flex;justify-content:space-between;align-items:flex-start;z-index:6;pointer-events:none;direction:rtl}
+.tag{background:rgba(20,14,10,.78);border:2px solid #000;padding:3px 10px;font-weight:800;display:flex;align-items:center;gap:6px;font-size:16px}
+.bar{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:3px;direction:rtl;z-index:6}
+.slot{background:rgba(20,14,10,.8);border:3px solid #555;box-shadow:inset 0 0 0 2px #000;display:grid;place-items:center;font-weight:900;color:#fff}
+.slot.on{border-color:var(--sun);color:var(--sun)}
+.bit{position:absolute;z-index:5;pointer-events:none;animation:bit .7s ease-out forwards}
+@keyframes bit{to{transform:translate(var(--x),var(--y));opacity:0}}
+.fly{position:absolute;z-index:7;background-size:100% 100%;image-rendering:pixelated;transition:left .8s cubic-bezier(.4,0,.2,1),top .8s cubic-bezier(.3,-.6,.6,1)}
+.popmsg{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(36px,10vw,56px);font-weight:900;z-index:8;pointer-events:none;animation:popin 1s forwards;white-space:nowrap;direction:rtl;text-shadow:3px 3px 0 #000}
+.popmsg.bad{color:var(--red)}.popmsg.ok{color:#9dff6a}
+@keyframes popin{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{transform:translate(-50%,-50%) scale(1.1);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-70%);opacity:0}}
+.over{position:absolute;inset:0;z-index:9;background:rgba(20,14,10,.86);display:grid;place-items:center;text-align:center;padding:22px;direction:rtl}
+.over p{font-size:clamp(19px,4.6vw,24px);font-weight:800;max-width:460px;margin:0 auto 16px;line-height:1.5}
+.choices{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.ch{width:74px;height:74px;font-size:40px;font-weight:900;background:#8b8b8b;color:#1a1a1a;border:3px solid #111;box-shadow:inset 3px 3px 0 #b9b9b9,inset -3px -3px 0 #5a5a5a}
+.ch.bad{opacity:.35}
+.adult{text-align:center;color:var(--soft);font-size:14px;margin-top:8px}
+.msg{text-align:center;font-weight:800;font-size:19px;min-height:30px;margin:12px 0 4px}
+.msg.bad{color:var(--red)}.msg.ok{color:#9dff6a}
+.ctrl{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.kb{direction:ltr;display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:14px}
+.kb div{display:flex;gap:5px;justify-content:center}
+.k{width:clamp(29px,8.6vw,50px);height:50px;font-size:clamp(19px,5vw,24px);font-weight:900;background:#8b8b8b;color:#1a1a1a;border:2px solid #111;box-shadow:inset 2px 2px 0 #b9b9b9,inset -2px -2px 0 #5a5a5a}
+.k:active{box-shadow:inset -2px -2px 0 #b9b9b9,inset 2px 2px 0 #5a5a5a}
+.foot{text-align:center;color:var(--soft);font-size:14px;margin-top:12px}
+.end{text-align:center;margin-top:14px}.end .big{font-size:54px;font-weight:900;color:var(--gem);line-height:1;margin:6px 0;text-shadow:3px 3px 0 #000}
+.miss{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.miss span{border:3px solid var(--red);color:var(--red);padding:4px 14px;font-size:22px;font-weight:800}
+.voicebox{background:#221c18;border:3px solid #120d0a;padding:14px 16px;margin-top:16px}
+.vrow{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}.vrow label{font-weight:700;min-width:64px}
+select{flex:1;min-height:44px;font:16px Rubik,Arial,sans-serif;background:#16110e;color:var(--ink);border:3px solid #120d0a;padding:6px 10px}
+input[type=range]{flex:1;accent-color:var(--grass);min-height:30px}
+.plist{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.plist .btn{min-height:44px;padding:6px 14px;font-size:18px}
+details summary{cursor:pointer;font-weight:700;color:var(--sun);margin-top:10px}
+.hide{display:none!important}
+@media(max-width:600px){.kb div{gap:3px}.k{height:46px}.ch{width:62px;height:62px;font-size:34px}.tag{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>מכרה המילים</h1><button class="btn pill hide" id="toSetup">מילים</button></div>
+
+ <section id="setup" class="card">
+  <div class="story">המשימה: לבנות בית לפני שהלילה יורד! חוצבים את המילה במכרה. כל אות נכונה שוברת בלוק, וכל מילה שלמה מביאה חלק חדש לבית. כל טעות מקרבת את הלילה.</div>
+  <h2>המילים להכתבה</h2>
+  <p class="note">מילה אחת בכל שורה. אם המחשב מקריא מילה לא נכון, אפשר להוסיף אחרי קו איך להקריא אותה, למשל: לקחת | לָקַחַת</p>
+  <textarea id="ta" aria-label="המילים להכתבה"></textarea>
+  <div class="voicebox">
+   <h2>הקול שמקריא</h2>
+   <div class="vrow"><label for="voice">קול:</label><select id="voice"></select></div>
+   <div class="vrow"><label for="rate">מהירות:</label><input type="range" id="rate" min="0.5" max="1.1" step="0.05" value="0.8"><span id="rateV"></span></div>
+   <p class="note" id="vnote"></p>
+   <button class="btn" id="checkWords">בדיקת הגייה לכל מילה</button>
+   <div class="plist hide" id="plist"></div>
+   <details class="note"><summary>איך מקבלים הגייה טובה יותר?</summary>
+    <p>הקולות הכי טובים בעברית: בדפדפן <b>Edge</b> במחשב (הקולות Hila או Avri, שמסומנים Natural), ב<b>אייפד/אייפון/מק</b> (הקול Carmit), וב<b>אנדרואיד</b> (הקול של Google). בכרום במחשב הקול בעברית בדרך כלל פחות טוב.</p>
+    <p>אם מילה נשמעת לא נכון, כתבו אחרי הקו איך להגיד אותה: עם ניקוד (<b>יגע | יִגַּע</b>), או בכתיב "כמו שזה נשמע" (<b>יגע | ייגע</b>). אחרי שינוי לחצו שוב על "בדיקת הגייה".</p></details>
+  </div>
+  <label class="chk"><input type="checkbox" id="hintOn" checked>מצב רמזים: אחרי שתי טעויות באותה אות, בוחרים את האות הנכונה מבין כמה אותיות דומות</label>
+  <label class="chk"><input type="checkbox" id="adultOn">מבוגר מקריא: המילה מופיעה בקטן מתחת למשחק, כדי שמבוגר יוכל להקריא אותה (למכשירים בלי קול בעברית)</label>
+  <div class="row"><button class="btn go" id="startBtn">יוצאים לחצוב</button><button class="btn" id="testBtn">בדיקת קול</button></div>
+  <p class="msg" id="testMsg"></p>
+ </section>
+
+ <section id="game" class="hide">
+  <div class="stage" id="stage">
+   <div id="sky"></div><div id="world"></div>
+   <div class="hud"><span class="tag" id="gemTag"><svg width="18" height="18" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M2 1h4v1h1v2h-1v1h-1v1h-1v1h-0v-1h-1v-1h-1v-1h-1v-2h1z" fill="#ff5c93"/><path d="M2 2h2v1h-1v1h-1z" fill="#ffc2d6"/></svg><b id="gems">0</b></span><span class="tag" id="wordTag">מילה 1</span></div>
+   <div class="bar" id="bar"></div>
+   <svg class="miner" id="miner" viewBox="0 0 12 14" shape-rendering="crispEdges" aria-label="החוצב">
+    <rect x="3" y="0" width="6" height="2" fill="#f08c24"/><rect x="5" y="0" width="2" height="1" fill="#fff27a"/><rect x="2" y="2" width="8" height="1" fill="#c96f14"/>
+    <rect x="3" y="3" width="6" height="3" fill="#e8b48a"/><rect x="4" y="4" width="1" height="1" fill="#222"/><rect x="7" y="4" width="1" height="1" fill="#222"/><rect x="5" y="5" width="2" height="1" fill="#b06a48"/>
+    <rect x="2" y="6" width="8" height="4" fill="#d2443a"/><rect x="4" y="6" width="4" height="6" fill="#e8c33a"/><rect x="4" y="6" width="1" height="2" fill="#c9a52a"/><rect x="7" y="6" width="1" height="2" fill="#c9a52a"/>
+    <rect x="1" y="6" width="1" height="4" fill="#d2443a"/><rect x="1" y="10" width="1" height="1" fill="#e8b48a"/>
+    <rect x="4" y="12" width="2" height="1" fill="#e8c33a"/><rect x="6" y="12" width="2" height="1" fill="#e8c33a"/><rect x="3" y="13" width="3" height="1" fill="#5a3a1e"/><rect x="6" y="13" width="3" height="1" fill="#5a3a1e"/>
+    <g class="arm"><rect x="10" y="6" width="1" height="3" fill="#d2443a"/><rect x="10" y="9" width="1" height="1" fill="#e8b48a"/><rect x="10" y="3" width="1" height="7" fill="#8a5a2b"/><rect x="8" y="2" width="5" height="1" fill="#a9b3bd"/><rect x="8" y="3" width="1" height="1" fill="#a9b3bd"/><rect x="12" y="3" width="1" height="1" fill="#a9b3bd"/></g>
+   </svg>
+   <div class="over" id="intro"><div><p>השמש עוד גבוהה, אבל הלילה מתקרב! הקשיבו למילה והקלידו אותה אות אחרי אות. כל אות נכונה שוברת בלוק במכרה. בהצלחה, חוצבים!</p><button class="btn go" id="goBtn">מתחילים</button></div></div>
+   <div class="over hide" id="choice"><div><p>איזו אות נכונה כאן?</p><div class="choices" id="choices"></div></div></div>
+  </div>
+  <div id="play">
+   <div class="adult hide" id="adult"></div>
+   <div class="msg" id="msg">הקשב למילה והתחל להקליד</div>
+   <div class="ctrl">
+    <button class="btn go" id="againBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>שמע שוב</button>
+    <button class="btn" id="slowBtn">לאט</button>
+    <button class="btn" id="hintBtn">רמז (‎-5 אבנים)</button>
+   </div>
+   <div class="kb" id="kb"></div>
+   <p class="foot">מקלידים את האותיות אחת אחרי השנייה, במקלדת של המחשב או כאן על המסך.</p>
+  </div>
+  <section id="end" class="card end hide"></section>
+ </section>
+</div>
+<script>
+{
+const DEF=`לגעת | לָגַעַת
+להחזיר | לְהַחְזִיר
+לקחת | לָקַחַת
+להפריע | לְהַפְרִיעַ
+יפריע | יַפְרִיעַ
+יגע | יִגַּע
+אחר | אַחֵר
+אחרים | אֲחֵרִים
+תיק | תִּיק
+ללכת | לָלֶכֶת`;
+const ROWS=[['ק','ר','א','ט','ו','ן','ם','פ'],['ש','ד','ג','כ','ע','י','ח','ל','ך','ף'],['ז','ס','ב','ה','נ','מ','צ','ת','ץ']];
+const EN={e:'ק',r:'ר',t:'א',y:'ט',u:'ו',i:'ן',o:'ם',p:'פ',a:'ש',s:'ד',d:'ג',f:'כ',g:'ע',h:'י',j:'ח',k:'ל',l:'ך',';':'ף',z:'ז',x:'ס',c:'ב',v:'ה',b:'נ',n:'מ',m:'צ',',':'ת','.':'ץ'};
+const FIN={'ם':'מ','ן':'נ','ץ':'צ','ף':'פ','ך':'כ'};const UNFIN=Object.fromEntries(Object.entries(FIN).map(([a,b])=>[b,a]));
+const SIM={'א':['ע','ה'],'ע':['א','צ'],'ה':['א','ח'],'ח':['כ','ה'],'כ':['ח','ק','ב'],'ק':['כ'],'ת':['ט','ח'],'ט':['ת'],'ד':['ר'],'ר':['ד'],'ב':['ו','כ'],'ו':['ב','ז','י'],'ז':['ו'],'י':['ו'],'ס':['ש','ם'],'ש':['ס'],'ג':['נ'],'נ':['ג'],'צ':['ע','ס'],'ל':['ך'],'מ':['ם','ט'],'פ':['ף','כ'],'ם':['מ','ס'],'ן':['נ','ו'],'ף':['פ'],'ך':['כ','ל'],'ץ':['צ']};
+const L='אבגדהוזחטיכלמנסעפצקרשת';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('mine_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mine_'+k,JSON.stringify(v))}catch(e){}}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=c=>FIN[c]||c;
+let G={};
+
+/* ---------- pixel textures ---------- */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const pk=a=>a[Math.floor(rnd()*a.length)];
+function tex(fn){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');for(let i=0;i<16;i++)for(let j=0;j<16;j++){x.fillStyle=fn(i,j);x.fillRect(i,j,1,1)}return c.toDataURL()}
+const DIRT=['#866043','#79553a','#9a6e4c','#6b4a32'],STONE=['#8a8a8a','#7d7d7d','#9a9a9a','#737373'],GREEN=['#5fa83a','#6cbf40','#4f9130'];
+const T={
+grass:tex((i,j)=>j<3||(j===3&&rnd()<.5)?pk(GREEN):pk(DIRT)),
+dirt:tex(()=>pk(DIRT)),
+stone:tex(()=>pk(STONE)),
+ore:tex((i,j)=>((i-5)**2+(j-6)**2<4||(i-11)**2+(j-10)**2<3)?pk(['#ff5c93','#ff8fb5','#d9346b']):pk(STONE)),
+cave:tex(()=>pk(['#2b2420','#251f1b','#312925'])),
+cobble:tex((i,j)=>(j%5===0||(i+(Math.floor(j/5)%2)*3)%6===0)?'#545454':pk(STONE)),
+plank:tex((i,j)=>j%4===3?'#6e5230':(i===((Math.floor(j/4)*5)%16)?'#7a5c34':pk(['#b8945f','#a8854f','#c6a26a']))),
+log:tex((i)=>i%4===0?'#4a3519':pk(['#6b4f2a','#5a4122','#7a5b33'])),
+glass:tex((i,j)=>(i===0||j===0||i===15||j===15)?'#e9f6fb':(i===j+3||i===j+4)?'#ffffff':pk(['#9fd3ea','#a9d9ee'])),
+brick:tex((i,j)=>(j%4===3||(i+(Math.floor(j/4)%2)*4)%8===0)?'#c9bfb2':pk(['#a8432f','#b54d37','#9a3b28'])),
+door:tex((i,j)=>(i===0||i===15||j===0||j===7||j===15)?'#4a3519':(i===12&&(j===10||j===11))?'#d8c16a':pk(['#8a6234','#7d582e'])),
+leaves:tex(()=>pk(['#3d7a26','#4a8f2e','#2f6a1e','#56a034']))};
+
+/* ---------- house plan: part -> cells [row, col offset, texture] ---------- */
+const HOUSE=[[[5,0,'cobble'],[5,1,'cobble'],[5,2,'cobble'],[5,3,'cobble'],[5,4,'cobble']],
+[[3,0,'log'],[4,0,'log']],[[3,4,'log'],[4,4,'log']],[[3,1,'plank'],[4,1,'plank'],[3,3,'plank'],[4,3,'plank']],
+[[4,2,'door'],[3,2,'plank']],[[3,1,'glass'],[3,3,'glass']],
+[[2,-1,'brick'],[2,0,'brick'],[2,1,'brick'],[2,2,'brick'],[2,3,'brick'],[2,4,'brick'],[2,5,'brick']],
+[[1,1,'brick'],[1,2,'brick'],[1,3,'brick']],[[1,4,'cobble'],[0,4,'cobble']],[[5,-1,'leaves'],[5,5,'leaves'],[4,5,'leaves']]];
+const HX=1,SKY=6;
+
+/* ---------- audio ---------- */
+let heVoice=null,heList=[],vPick=store.get('voice','auto'),vRate=store.get('rate',.8);
+const vScore=v=>(/natural/i.test(v.name)?60:0)+(/online/i.test(v.name)?20:0)+(/google/i.test(v.name)?30:0)+(/hila|avri|carmit|כרמית/i.test(v.name)?25:0)+(/enhanced|premium|משופר/i.test(v.name)?15:0)+(v.localService===false?5:0);
+function findVoice(){try{heList=speechSynthesis.getVoices().filter(v=>/^(he|iw)/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a))}catch(e){heList=[]}
+ heVoice=(vPick!=='auto'&&heList.find(v=>v.name===vPick))||heList[0]||null;fillVoices()}
+function fillVoices(){const sel=$('voice');if(!sel)return;
+ sel.innerHTML=`<option value="auto">אוטומטי: הקול הכי טוב שנמצא${heList[0]?' ('+heList[0].name.replace(/[<>&]/g,'')+')':''}</option>`+heList.map(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name;return o.outerHTML}).join('');
+ sel.value=heList.some(v=>v.name===vPick)?vPick:'auto';
+ $('vnote').textContent=heList.length?`נמצאו ${heList.length} קולות בעברית במכשיר. אפשר לנסות כל אחד ולבחור את הכי ברור.`:'לא נמצא קול בעברית במכשיר הזה. כדאי לנסות דפדפן אחר (פרטים למטה), או לסמן "מבוגר מקריא".'}
+function speak(t,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';if(heVoice)u.voice=heVoice;u.rate=(rate||1)*vRate;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
+try{findVoice();speechSynthesis.onvoiceschanged=findVoice;setTimeout(findVoice,800)}catch(e){}
+let ac=null;
+function tone(f,d,type,when,vol){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(when||0);o.type=type||'square';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol||.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sDig=n=>{tone(140,.08,'square',0,.08);tone(500+n*60,.1,'triangle',.06)},sBad=()=>{tone(160,.22,'sawtooth');tone(110,.3,'sawtooth',.12)},sWin=()=>[523,659,784,1046].forEach((f,i)=>tone(f,.16,'triangle',i*.1));
+
+/* ---------- setup ---------- */
+$('ta').value=store.get('words',DEF);$('hintOn').checked=store.get('hint',true);$('adultOn').checked=store.get('adult',false);
+function parse(){return $('ta').value.split('\n').map(l=>{const [w,n]=l.split('|');const ww=(w||'').replace(/[^א-ת]/g,'');return ww?{w:ww,n:(n||'').trim()||ww}:null}).filter(Boolean)}
+$('rate').value=vRate;$('rateV').textContent=Math.round(vRate*100)+'%';
+$('voice').onchange=()=>{vPick=$('voice').value;store.set('voice',vPick);findVoice();speak('שלום! ככה אני נשמע.')};
+$('rate').oninput=()=>{vRate=+$('rate').value;$('rateV').textContent=Math.round(vRate*100)+'%';store.set('rate',vRate)};
+$('rate').onchange=()=>speak('לָלֶכֶת');
+$('checkWords').onclick=()=>{const pl=$('plist'),list=parse();pl.classList.remove('hide');
+ pl.innerHTML=list.length?list.map((x,i)=>{const b=document.createElement('button');b.className='btn';b.dataset.i=i;b.textContent=x.w;return b.outerHTML}).join(''):'<span class="note">אין מילים ברשימה</span>';
+ pl.onclick=e=>{const b=e.target.closest('[data-i]');if(b)speak(list[+b.dataset.i].n)}};
+$('testBtn').onclick=()=>{speak('בדיקת קול. אם שומעים אותי, אפשר להתחיל!');tone(660,.15,'triangle');setTimeout(()=>{findVoice();$('testMsg').textContent=heVoice?'יש קול בעברית. אפשר להתחיל!':'לא שמעתם? כנראה שאין במכשיר קול בעברית. נסו בכרום או באדג׳, או סמנו "מבוגר מקריא".';$('testMsg').className='msg '+(heVoice?'ok':'bad')},600)};
+$('startBtn').onclick=()=>{const list=parse();if(!list.length){$('testMsg').textContent='צריך לכתוב לפחות מילה אחת';$('testMsg').className='msg bad';return}
+ store.set('words',$('ta').value);store.set('hint',$('hintOn').checked);store.set('adult',$('adultOn').checked);start(list,true)};
+$('toSetup').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}show('setup')};
+function show(id){$('setup').classList.toggle('hide',id!=='setup');$('game').classList.toggle('hide',id!=='game');$('toSetup').classList.toggle('hide',id==='setup');if(id==='game')draw()}
+
+$('kb').innerHTML=ROWS.map(r=>`<div>${r.map(c=>`<button class="k" data-k="${c}">${c}</button>`).join('')}</div>`).join('');
+$('kb').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)typeL(b.dataset.k)});
+document.addEventListener('keydown',e=>{if($('game').classList.contains('hide')||e.ctrlKey||e.metaKey||e.altKey)return;
+ let c=e.key;if(!/^[א-ת]$/.test(c))c=EN[c.toLowerCase()];if(c){e.preventDefault();typeL(c)}});
+
+/* ---------- world drawing ---------- */
+function geo(){const W=$('stage').clientWidth||360,C=Math.max(12,Math.round(W/44)),B=W/C,maxLen=Math.max(...G.list.map(x=>x.w.length)),R=SKY+maxLen+2;return {W,C,B,R,M:C-3}}
+function groundTex(r,c){if(r===SKY)return 'grass';if(r<SKY+3)return 'dirt';return ((r*7+c*13)%17===0)?'ore':'stone'}
+function houseCells(k){const m={};HOUSE.slice(0,k).forEach(p=>p.forEach(([r,dx,t])=>m[r+','+(HX+dx)]=t));return m}
+function partsDone(){return G.done>=G.list.length?HOUSE.length:Math.floor(G.done/G.list.length*HOUSE.length)}
+function skyColors(t){const mix=(a,b,f)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.substr(i+1,2),16)*(1-f)+parseInt(b.substr(i+1,2),16)*f).toString(16).padStart(2,'0')).join('');
+ return t<.5?[mix('#5aa8f5','#6a5fb8',t*2),mix('#bfe3ff','#ffb070',t*2)]:[mix('#6a5fb8','#0b1030',(t-.5)*2),mix('#ffb070','#3a2c5a',(t-.5)*2)]}
+function draw(){if(!G.list||!G.ch)return;const g=geo(),{C,B,R,M}=g,st=$('stage');G.g=g;st.style.height=(R*B)+'px';
+ const t=Math.min(1,G.night/G.nightMax),[top,bot]=skyColors(t);st.style.background=`linear-gradient(${top},${bot} ${SKY*B}px,#2b2420 ${SKY*B}px)`;
+ const sunS=B*1.3;$('sky').innerHTML=`<div class="sun" style="width:${sunS}px;height:${sunS}px;left:${(C-5.5)*B}px;top:${B*.9+t*(SKY-1.5)*B}px;background:${t>.75?'#e86a3a':'#ffd23f'}"></div>`+
+  Array.from({length:14},(_,i)=>`<div class="star" style="left:${(i*37%100)}%;top:${(i*53%((SKY-2)*10))/10*B}px;opacity:${t>.6?(t-.6)*2.5:0}"></div>`).join('')+
+  `<div class="cloud" style="width:${B*3}px;height:${B*.6}px;top:${B*1.6}px;animation-delay:-8s"></div><div class="cloud" style="width:${B*2}px;height:${B*.5}px;top:${B*.9}px;animation-delay:-26s;animation-duration:55s"></div>`;
+ const hc=houseCells(G.parts),n=G.ch.length;let h='';
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++){let tx=null,inner='',cls='b',id='';
+  if(r>=SKY)tx=groundTex(r,c);
+  if(hc[r+','+c]){tx=hc[r+','+c];if(G.fresh&&G.fresh.includes(r+','+c))cls+=' pop'}
+  if(c===M&&r>=SKY&&r<SKY+n){const k=r-SKY;id=` id="m${k}"`;if(k<G.pos){tx='cave';inner=G.ch[k]}else if(k===G.pos){cls+=' nxt';if(G.ghost)inner=`<span class="ghost">${G.ch[k]}</span>`}}
+  if(c===M&&r>=SKY&&r<SKY+G.pos)tx='cave';
+  if(tx)h+=`<div class="${cls}"${id} style="left:${c*B}px;top:${r*B}px;width:${Math.ceil(B)}px;height:${Math.ceil(B)}px;background-image:url(${T[tx]});font-size:${B*.62}px">${inner}</div>`}
+ $('world').innerHTML=h;G.fresh=null;
+ const mi=$('miner'),mh=B*1.25;mi.style.width=(B*.98)+'px';mi.style.height=mh+'px';mi.style.left=(M*B)+'px';mi.style.top=((SKY+G.pos)*B-mh)+'px';
+ const s=Math.min(40,Math.max(28,B*.9));$('bar').style.bottom=(B*.35)+'px';
+ $('bar').innerHTML=G.ch.map((c,k)=>`<div class="slot${k<G.pos?' on':''}" style="width:${s}px;height:${s}px;font-size:${s*.62}px">${k<G.pos?c:''}</div>`).join('')}
+const ro=new ResizeObserver(()=>{if(!$('game').classList.contains('hide'))draw()});ro.observe($('stage'));
+
+/* ---------- game ---------- */
+function start(list,intro){G={list:shuf(list),i:0,done:0,parts:0,gems:0,night:0,miss:[],hint:$('hintOn').checked,adult:$('adultOn').checked};
+ G.nightMax=Math.max(8,Math.round(G.list.length*1.5));$('gems').textContent=0;
+ $('intro').classList.toggle('hide',!intro);$('play').classList.remove('hide');$('end').classList.add('hide');show('game');newWord();if(!intro)sayW()}
+$('goBtn').onclick=()=>{$('intro').classList.add('hide');tone(523,.12,'triangle');sayW()};
+function newWord(){const x=G.list[G.i];G.x=x;G.ch=[...x.w];G.pos=0;G.wrong=0;G.err=0;G.busy=false;G.ghost=false;
+ $('wordTag').textContent=`מילה ${G.i+1} מתוך ${G.list.length}`;$('adult').classList.toggle('hide',!G.adult);$('adult').textContent='למבוגר: '+x.n;
+ msg('הקשב למילה והתחל להקליד','');draw()}
+function sayW(slow){if(G.x)speak(G.x.n,slow?.65:1)}
+function msg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+(c||'')}
+function popm(t,c){const p=document.createElement('div');p.className='popmsg '+c;p.textContent=t;$('stage').appendChild(p);setTimeout(()=>p.remove(),1000)}
+function anim(el,cls){if(!el)return;el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls)}
+function addGems(n){G.gems=Math.max(0,G.gems+n);$('gems').textContent=G.gems}
+function bits(k,tx){const {B,M}=G.g,x=M*B+B/2,y=(SKY+k)*B+B/2,cols=tx==='grass'?GREEN.concat(DIRT):tx==='dirt'?DIRT:tx==='ore'?['#ff5c93','#8a8a8a']:STONE;
+ for(let i=0;i<9;i++){const d=document.createElement('div');d.className='bit';const s=B*.18;d.style.cssText=`left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${cols[i%cols.length]};--x:${(Math.random()-.5)*B*2.4}px;--y:${(Math.random()-.3)*B*1.8}px`;$('stage').appendChild(d);setTimeout(()=>d.remove(),720)}}
+function typeL(c){if(G.busy||!G.x||!$('choice').classList.contains('hide')||!$('intro').classList.contains('hide'))return;const exp=G.ch[G.pos];
+ if(c===exp){good(G.wrong===0?2:0);return}
+ G.wrong++;G.err++;G.night++;sBad();anim($('m'+G.pos),'shake');anim($('miner'),'shake');popm('אופס!','bad');
+ const last=G.pos===G.ch.length-1;
+ if(norm(c)===norm(exp)&&c!==exp)msg(last?'כמעט! בסוף מילה כותבים אות סופית':'כמעט! אות סופית כותבים רק בסוף המילה','bad');
+ else msg('הבלוק לא נשבר. הקשב שוב למילה ונסה שוב','bad');
+ setTimeout(draw,380);
+ if(G.hint&&G.wrong>=2)setTimeout(choice,500);else if(G.wrong>=2)setTimeout(()=>sayW(true),400)}
+function good(p){const k=G.pos;anim($('miner'),'dig');setTimeout(()=>{bits(k,groundTex(SKY+k,G.g.M));sDig(k)},120);
+ G.pos++;G.wrong=0;G.ghost=false;addGems(p);setTimeout(draw,150);
+ if(G.pos>=G.ch.length){G.busy=true;setTimeout(winWord,450);return}msg(['יופי!','מעולה!','נכון!','עוד בלוק!'][G.pos%4],'ok')}
+function choice(){const exp=G.ch[G.pos];let o=[exp,...(SIM[exp]||[]),UNFIN[exp],FIN[exp]].filter(Boolean);o=[...new Set(o)];
+ while(o.length<3){const r=L[Math.floor(Math.random()*L.length)];if(!o.includes(r))o.push(r)}
+ o=shuf(o.slice(0,4));$('choices').innerHTML=o.map(c=>`<button class="ch" data-c="${c}">${c}</button>`).join('');$('choice').classList.remove('hide');sayW(true)}
+$('choices').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;
+ if(b.dataset.c===G.ch[G.pos]){$('choice').classList.add('hide');good(0)}else{b.classList.add('bad');b.disabled=true;sBad()}});
+function winWord(){const clean=G.err===0;addGems(clean?10:3);if(!clean)G.miss.push(G.x);sWin();popm(clean?'מושלם!':'כל הכבוד!','ok');msg(`חצבת את המילה: ${G.x.w}`,'ok');
+ G.done++;const before=G.parts,after=partsDone();const {B,M}=G.g;
+ if(after>before){const cells=HOUSE.slice(before,after).flat(),[r,dx,tx]=cells[0],f=document.createElement('div');f.className='fly';
+  f.style.cssText=`left:${M*B}px;top:${(SKY+G.ch.length-1)*B}px;width:${B}px;height:${B}px;background-image:url(${T[tx]})`;$('stage').appendChild(f);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.left=((HX+dx)*B)+'px';f.style.top=(r*B)+'px'}));
+  setTimeout(()=>{f.remove();G.parts=after;G.fresh=cells.map(([r,dx])=>r+','+(HX+dx));draw();tone(392,.1,'square');tone(587,.14,'square',.08)},900)}
+ setTimeout(()=>{G.i++;if(G.i>=G.list.length)return finish();newWord();sayW()},2100)}
+function finish(){G.x=null;G.busy=true;$('play').classList.add('hide');const m=G.miss,beforeNight=G.night<G.nightMax;
+ $('end').innerHTML=`<h2 style="font-size:30px;color:var(--sun)">${beforeNight?'הבית מוכן לפני הלילה!':'הבית מוכן, ובדיוק ירד הלילה!'}</h2>
+ <p class="note">חצבת את כל המילים ובנית בית שלם.</p><div class="big">${G.gems}</div><p class="note">אבני חן</p>
+ ${m.length?`<p>מילים שכדאי לתרגל עוד פעם:</p><div class="miss">${m.map(x=>`<span>${x.w}</span>`).join('')}</div>`:'<p style="font-weight:800;font-size:20px">כל המילים נכתבו בלי אף טעות. אלוף החוצבים!</p>'}
+ <div class="row">${m.length?'<button class="btn go" id="redo">לתרגל רק אותן</button>':''}<button class="btn ${m.length?'':'go'}" id="replay">עוד סיבוב</button><button class="btn" id="back">לשנות מילים</button></div>`;
+ $('end').classList.remove('hide');sWin();
+ $('replay').onclick=()=>start(parse(),false);$('back').onclick=()=>show('setup');if($('redo'))$('redo').onclick=()=>start(m,false)}
+$('againBtn').onclick=()=>sayW(false);$('slowBtn').onclick=()=>sayW(true);
+$('hintBtn').onclick=()=>{if(G.busy||!G.x)return;addGems(-5);G.ghost=true;draw();msg('הנה רמז: האות מופיעה על הבלוק','');setTimeout(()=>{G.ghost=false;draw()},1600)};
+}
+</script>
+</body>
+</html>
