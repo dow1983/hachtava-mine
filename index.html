@@ -83,6 +83,25 @@ select{flex:1;min-height:44px;font:16px Rubik,Arial,sans-serif;background:#16110
 input[type=range]{flex:1;accent-color:var(--grass);min-height:30px}
 .plist{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.plist .btn{min-height:44px;padding:6px 14px;font-size:18px}
 details summary{cursor:pointer;font-weight:700;color:var(--sun);margin-top:10px}
+.resume{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#4a3a12;border:3px solid #120d0a;padding:12px 16px;margin-bottom:14px;font-weight:800;font-size:18px}
+.mon{position:absolute;z-index:4;transition:left .5s ease,opacity .4s,transform .4s}
+.mon svg{width:100%;height:100%;display:block;animation:bob .6s steps(2) infinite}@keyframes bob{50%{transform:translateY(-6%)}}
+.stage.shake{animation:sh .4s}
+.mon.gone{opacity:0;transform:scale(1.6) rotate(20deg)}
+.mon.run{opacity:0;transform:translateX(160px)}
+.prop{position:absolute;z-index:3;image-rendering:pixelated}
+.flame{animation:fl .35s steps(2) infinite}@keyframes fl{50%{opacity:.6}}
+.spark{animation:fl .2s steps(2) infinite}
+.miner.gold .hm{fill:#ffd23f}.miner.gold .hm2{fill:#e0a800}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:12px;overflow:auto}
+.shopc{width:min(620px,100%);max-height:94vh;overflow:auto}
+.shead{display:flex;align-items:center;gap:10px;margin-bottom:12px}.shead h2{flex:1;margin:0;font-size:26px;color:var(--sun)}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{background:#221c18;border:3px solid #120d0a;padding:12px;display:flex;flex-direction:column;gap:6px}
+.item .ic{width:48px;height:48px}.item b{font-size:19px}.item p{margin:0;color:var(--soft);font-size:14px;flex:1}
+.item .btn{min-height:44px;padding:6px 12px;justify-content:center}.item .btn:disabled{opacity:.45;cursor:default}
+.item.own{border-color:#4f9a2e}
+@media(max-width:600px){.items{grid-template-columns:minmax(0,1fr)}}
 .hide{display:none!important}
 @media(max-width:600px){.kb div{gap:3px}.k{height:46px}.ch{width:62px;height:62px;font-size:34px}.tag{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -93,7 +112,8 @@ details summary{cursor:pointer;font-weight:700;color:var(--sun);margin-top:10px}
  <div class="head"><h1>מכרה המילים</h1><button class="btn pill hide" id="toSetup">מילים</button></div>
 
  <section id="setup" class="card">
-  <div class="story">המשימה: לבנות בית לפני שהלילה יורד! חוצבים את המילה במכרה. כל אות נכונה שוברת בלוק, וכל מילה שלמה מביאה חלק חדש לבית. כל טעות מקרבת את הלילה.</div>
+  <div class="resume hide" id="resumeBox"><span id="resumeTxt"></span><button class="btn go" id="resumeBtn">להמשיך מאיפה שעצרתי</button></div>
+  <div class="story">המשימה: לבנות בית לפני שהלילה יורד! חוצבים את המילה במכרה. כל אות נכונה שוברת בלוק, וכל מילה שלמה מביאה חלק חדש לבית. כל טעות מקרבת את הלילה, והלילה מביא זומבים ופצצונים. מילה בלי טעויות מגרשת אותם! עם אבני החן קונים דברים בחנות.</div>
   <h2>המילים להכתבה</h2>
   <p class="note">מילה אחת בכל שורה. אם המחשב מקריא מילה לא נכון, אפשר להוסיף אחרי קו איך להקריא אותה, למשל: לקחת | לָקַחַת</p>
   <textarea id="ta" aria-label="המילים להכתבה"></textarea>
@@ -110,24 +130,24 @@ details summary{cursor:pointer;font-weight:700;color:var(--sun);margin-top:10px}
   </div>
   <label class="chk"><input type="checkbox" id="hintOn" checked>מצב רמזים: אחרי שתי טעויות באותה אות, בוחרים את האות הנכונה מבין כמה אותיות דומות</label>
   <label class="chk"><input type="checkbox" id="adultOn">מבוגר מקריא: המילה מופיעה בקטן מתחת למשחק, כדי שמבוגר יוכל להקריא אותה (למכשירים בלי קול בעברית)</label>
-  <div class="row"><button class="btn go" id="startBtn">יוצאים לחצוב</button><button class="btn" id="testBtn">בדיקת קול</button></div>
+  <div class="row"><button class="btn go" id="startBtn">משחק חדש</button><button class="btn" id="shopBtn1">החנות</button><button class="btn" id="testBtn">בדיקת קול</button></div>
   <p class="msg" id="testMsg"></p>
  </section>
 
  <section id="game" class="hide">
   <div class="stage" id="stage">
-   <div id="sky"></div><div id="world"></div>
+   <div id="sky"></div><div id="world"></div><div id="props"></div><div id="mons"></div>
    <div class="hud"><span class="tag" id="gemTag"><svg width="18" height="18" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M2 1h4v1h1v2h-1v1h-1v1h-1v1h-0v-1h-1v-1h-1v-1h-1v-2h1z" fill="#ff5c93"/><path d="M2 2h2v1h-1v1h-1z" fill="#ffc2d6"/></svg><b id="gems">0</b></span><span class="tag" id="wordTag">מילה 1</span></div>
    <div class="bar" id="bar"></div>
    <svg class="miner" id="miner" viewBox="0 0 12 14" shape-rendering="crispEdges" aria-label="החוצב">
-    <rect x="3" y="0" width="6" height="2" fill="#f08c24"/><rect x="5" y="0" width="2" height="1" fill="#fff27a"/><rect x="2" y="2" width="8" height="1" fill="#c96f14"/>
+    <rect class="hm" x="3" y="0" width="6" height="2" fill="#f08c24"/><rect x="5" y="0" width="2" height="1" fill="#fff27a"/><rect class="hm2" x="2" y="2" width="8" height="1" fill="#c96f14"/>
     <rect x="3" y="3" width="6" height="3" fill="#e8b48a"/><rect x="4" y="4" width="1" height="1" fill="#222"/><rect x="7" y="4" width="1" height="1" fill="#222"/><rect x="5" y="5" width="2" height="1" fill="#b06a48"/>
     <rect x="2" y="6" width="8" height="4" fill="#d2443a"/><rect x="4" y="6" width="4" height="6" fill="#e8c33a"/><rect x="4" y="6" width="1" height="2" fill="#c9a52a"/><rect x="7" y="6" width="1" height="2" fill="#c9a52a"/>
     <rect x="1" y="6" width="1" height="4" fill="#d2443a"/><rect x="1" y="10" width="1" height="1" fill="#e8b48a"/>
     <rect x="4" y="12" width="2" height="1" fill="#e8c33a"/><rect x="6" y="12" width="2" height="1" fill="#e8c33a"/><rect x="3" y="13" width="3" height="1" fill="#5a3a1e"/><rect x="6" y="13" width="3" height="1" fill="#5a3a1e"/>
     <g class="arm"><rect x="10" y="6" width="1" height="3" fill="#d2443a"/><rect x="10" y="9" width="1" height="1" fill="#e8b48a"/><rect x="10" y="3" width="1" height="7" fill="#8a5a2b"/><rect x="8" y="2" width="5" height="1" fill="#a9b3bd"/><rect x="8" y="3" width="1" height="1" fill="#a9b3bd"/><rect x="12" y="3" width="1" height="1" fill="#a9b3bd"/></g>
    </svg>
-   <div class="over" id="intro"><div><p>השמש עוד גבוהה, אבל הלילה מתקרב! הקשיבו למילה והקלידו אותה אות אחרי אות. כל אות נכונה שוברת בלוק במכרה. בהצלחה, חוצבים!</p><button class="btn go" id="goBtn">מתחילים</button></div></div>
+   <div class="over" id="intro"><div><p>השמש עוד גבוהה, אבל הלילה מתקרב! הקשיבו למילה והקלידו אותה אות אחרי אות. כל אות נכונה שוברת בלוק במכרה. כל טעות מביאה את הלילה, ואיתו מפלצות. מילה בלי טעויות מגרשת אותן. בהצלחה, חוצבים!</p><button class="btn go" id="goBtn">מתחילים</button></div></div>
    <div class="over hide" id="choice"><div><p>איזו אות נכונה כאן?</p><div class="choices" id="choices"></div></div></div>
   </div>
   <div id="play">
@@ -137,6 +157,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--sun);margin-top:10px}
     <button class="btn go" id="againBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>שמע שוב</button>
     <button class="btn" id="slowBtn">לאט</button>
     <button class="btn" id="hintBtn">רמז (‎-5 אבנים)</button>
+    <button class="btn" id="shopBtn2">חנות</button>
    </div>
    <div class="kb" id="kb"></div>
    <p class="foot">מקלידים את האותיות אחת אחרי השנייה, במקלדת של המחשב או כאן על המסך.</p>
@@ -144,6 +165,9 @@ details summary{cursor:pointer;font-weight:700;color:var(--sun);margin-top:10px}
   <section id="end" class="card end hide"></section>
  </section>
 </div>
+<div class="modal hide" id="shop" role="dialog" aria-label="החנות"><div class="card shopc">
+ <div class="shead"><h2>החנות</h2><span class="tag"><svg width="18" height="18" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M2 1h4v1h1v2h-1v1h-1v1h-1v1h-0v-1h-1v-1h-1v-1h-1v-2h1z" fill="#ff5c93"/></svg><b id="bank2">0</b></span><button class="btn" id="shopClose">סגירה</button></div>
+ <div class="items" id="items"></div><p class="msg" id="shopMsg"></p></div></div>
 <script>
 {
 const DEF=`לגעת | לָגַעַת
@@ -184,7 +208,8 @@ log:tex((i)=>i%4===0?'#4a3519':pk(['#6b4f2a','#5a4122','#7a5b33'])),
 glass:tex((i,j)=>(i===0||j===0||i===15||j===15)?'#e9f6fb':(i===j+3||i===j+4)?'#ffffff':pk(['#9fd3ea','#a9d9ee'])),
 brick:tex((i,j)=>(j%4===3||(i+(Math.floor(j/4)%2)*4)%8===0)?'#c9bfb2':pk(['#a8432f','#b54d37','#9a3b28'])),
 door:tex((i,j)=>(i===0||i===15||j===0||j===7||j===15)?'#4a3519':(i===12&&(j===10||j===11))?'#d8c16a':pk(['#8a6234','#7d582e'])),
-leaves:tex(()=>pk(['#3d7a26','#4a8f2e','#2f6a1e','#56a034']))};
+leaves:tex(()=>pk(['#3d7a26','#4a8f2e','#2f6a1e','#56a034'])),
+gold:tex((i,j)=>(j%4===3||(i+(Math.floor(j/4)%2)*4)%8===0)?'#b8860b':pk(['#ffd23f','#ffdf66','#f2c230']))};
 
 /* ---------- house plan: part -> cells [row, col offset, texture] ---------- */
 const HOUSE=[[[5,0,'cobble'],[5,1,'cobble'],[5,2,'cobble'],[5,3,'cobble'],[5,4,'cobble']],
@@ -222,7 +247,7 @@ $('checkWords').onclick=()=>{const pl=$('plist'),list=parse();pl.classList.remov
 $('testBtn').onclick=()=>{speak('בדיקת קול. אם שומעים אותי, אפשר להתחיל!');tone(660,.15,'triangle');setTimeout(()=>{findVoice();$('testMsg').textContent=heVoice?'יש קול בעברית. אפשר להתחיל!':'לא שמעתם? כנראה שאין במכשיר קול בעברית. נסו בכרום או באדג׳, או סמנו "מבוגר מקריא".';$('testMsg').className='msg '+(heVoice?'ok':'bad')},600)};
 $('startBtn').onclick=()=>{const list=parse();if(!list.length){$('testMsg').textContent='צריך לכתוב לפחות מילה אחת';$('testMsg').className='msg bad';return}
  store.set('words',$('ta').value);store.set('hint',$('hintOn').checked);store.set('adult',$('adultOn').checked);start(list,true)};
-$('toSetup').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}show('setup')};
+$('toSetup').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}save();showResume();show('setup')};
 function show(id){$('setup').classList.toggle('hide',id!=='setup');$('game').classList.toggle('hide',id!=='game');$('toSetup').classList.toggle('hide',id==='setup');if(id==='game')draw()}
 
 $('kb').innerHTML=ROWS.map(r=>`<div>${r.map(c=>`<button class="k" data-k="${c}">${c}</button>`).join('')}</div>`).join('');
@@ -230,10 +255,70 @@ $('kb').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)t
 document.addEventListener('keydown',e=>{if($('game').classList.contains('hide')||e.ctrlKey||e.metaKey||e.altKey)return;
  let c=e.key;if(!/^[א-ת]$/.test(c))c=EN[c.toLowerCase()];if(c){e.preventDefault();typeL(c)}});
 
+/* ---------- bank, shop, save ---------- */
+let bank=store.get('bank',0),owned=store.get('owned',[]);
+let gift=false;if(!store.get('gift150',false)){bank+=150;store.set('bank',bank);store.set('gift150',true);gift=true}
+const owns=id=>owned.includes(id);
+function showBank(){$('gems').textContent=bank;$('bank2').textContent=bank}
+const ICONS={
+potion:'<svg class="ic" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#8a5a2b"/><rect x="2" y="2" width="4" height="1" fill="#cfe9f3"/><rect x="1" y="3" width="6" height="5" fill="#ffd23f"/><rect x="2" y="4" width="1" height="1" fill="#fff6c0"/></svg>',
+torch:'<svg class="ic" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="3" width="2" height="5" fill="#8a5a2b"/><rect class="flame" x="2" y="0" width="4" height="3" fill="#ff9a1f"/><rect x="3" y="1" width="2" height="2" fill="#fff27a"/></svg>',
+dog:'<svg class="ic" viewBox="0 0 14 10" shape-rendering="crispEdges"><rect x="1" y="3" width="2" height="1" fill="#8a5a2b"/><rect x="3" y="4" width="7" height="4" fill="#b97a3e"/><rect x="9" y="1" width="4" height="4" fill="#b97a3e"/><rect x="9" y="0" width="1" height="2" fill="#6b4422"/><rect x="11" y="2" width="1" height="1" fill="#222"/><rect x="13" y="3" width="1" height="1" fill="#222"/><rect x="9" y="5" width="4" height="1" fill="#e23b3b"/><rect x="3" y="8" width="1" height="2" fill="#8a5a2b"/><rect x="9" y="8" width="1" height="2" fill="#8a5a2b"/></svg>',
+sword:'<svg class="ic" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="5" y="0" width="2" height="1" fill="#ff8fb5"/><rect x="4" y="1" width="2" height="1" fill="#ff5c93"/><rect x="3" y="2" width="2" height="1" fill="#ff5c93"/><rect x="2" y="3" width="2" height="1" fill="#ff5c93"/><rect x="1" y="4" width="3" height="1" fill="#8a5a2b"/><rect x="2" y="5" width="1" height="1" fill="#8a5a2b"/><rect x="0" y="6" width="2" height="2" fill="#6b4422"/><rect x="3" y="3" width="1" height="3" fill="#ffd23f"/></svg>',
+helmet:'<svg class="ic" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="2" y="2" width="4" height="3" fill="#ffd23f"/><rect x="1" y="5" width="6" height="1" fill="#e0a800"/><rect x="3" y="2" width="2" height="1" fill="#fff27a"/></svg>',
+roof:'<svg class="ic" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="0" y="3" width="8" height="2" fill="#ffd23f"/><rect x="2" y="1" width="4" height="2" fill="#f2c230"/><rect x="1" y="5" width="6" height="3" fill="#b8945f"/><rect x="3" y="6" width="2" height="2" fill="#6b4422"/></svg>'};
+const SHOP=[
+{id:'potion',name:'שיקוי שמש',price:15,game:true,desc:'מעלה את השמש בחזרה, ונותן עוד זמן עד הלילה. רק בזמן משחק.'},
+{id:'torch',name:'לפיד',price:20,game:true,desc:'נתלה על הבית ומבריח את 3 המפלצות הבאות. רק בזמן משחק.'},
+{id:'helmet',name:'קסדת זהב',price:30,desc:'קסדה זוהרת לחוצב. נשארת תמיד.'},
+{id:'sword',name:'חרב אבן חן',price:40,desc:'נשארת תמיד. מילה בלי טעויות מגרשת את כל המפלצות בבת אחת.'},
+{id:'roof',name:'גג זהב',price:45,desc:'מעכשיו הגג של הבית נבנה מזהב.'},
+{id:'dog',name:'כלב שמירה',price:50,desc:'נשאר תמיד ליד הבית. בסוף כל מילה הוא מגרש מפלצת אחת.'}];
+function inGame(){return !$('game').classList.contains('hide')&&G.x&&!G.over}
+function renderShop(){showBank();$('items').innerHTML=SHOP.map(it=>{const own=!it.game&&owns(it.id),blocked=it.game&&!inGame(),torchOn=it.id==='torch'&&G.torch>0;
+ const label=own?'כבר שלך':blocked?'רק בזמן משחק':torchOn?'הלפיד כבר דולק':bank<it.price?`חסרות ${it.price-bank} אבנים`:`לקנות ב־${it.price}`;
+ return `<div class="item${own?' own':''}">${ICONS[it.id]}<b>${it.name}</b><p>${it.desc}</p><button class="btn${!(own||blocked||torchOn)&&bank>=it.price?' go':''}" data-buy="${it.id}" ${own||blocked||torchOn||bank<it.price?'disabled':''}>${label}</button></div>`}).join('')}
+function openShop(){$('shopMsg').textContent='';renderShop();$('shop').classList.remove('hide')}
+$('shopBtn1').onclick=openShop;$('shopBtn2').onclick=openShop;$('shopClose').onclick=()=>{$('shop').classList.add('hide');if(inGame())draw()};
+$('items').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b||b.disabled)return;const it=SHOP.find(x=>x.id===b.dataset.buy);if(bank<it.price)return;
+ bank-=it.price;store.set('bank',bank);
+ if(it.id==='potion'){G.night=Math.max(0,G.night-4)}else if(it.id==='torch'){G.torch=3}else{owned.push(it.id);store.set('owned',owned)}
+ tone(784,.1,'triangle');tone(1046,.15,'triangle',.08);$('shopMsg').textContent=`קנית: ${it.name}!`;$('shopMsg').className='msg ok';
+ renderShop();applyLook();if(inGame()){draw();save()}});
+function applyLook(){$('miner').classList.toggle('gold',owns('helmet'))}
+function save(){if(!G.list||G.over)return;store.set('save',{list:G.list,i:G.i,done:G.done,parts:G.parts,night:G.night,nightMax:G.nightMax,miss:G.miss,earned:G.earned,mons:G.mons,torch:G.torch,errs:G.errs,mid:G.mid,hint:G.hint,adult:G.adult})}
+function showResume(){const sv=store.get('save',null);$('resumeBox').classList.toggle('hide',!sv);if(sv)$('resumeTxt').textContent=`יש משחק שמור: מילה ${sv.i+1} מתוך ${sv.list.length}`}
+$('resumeBtn').onclick=()=>{const sv=store.get('save',null);if(!sv)return;G=Object.assign({},sv);G.over=false;$('intro').classList.add('hide');$('play').classList.remove('hide');$('end').classList.add('hide');show('game');newWord();sayW()};
+
+/* ---------- monsters ---------- */
+const MON={
+z:'<svg viewBox="0 0 10 14" shape-rendering="crispEdges"><rect x="2" y="0" width="6" height="5" fill="#a99bc4"/><rect x="2" y="0" width="6" height="1" fill="#3a2a4a"/><rect x="2" y="1" width="1" height="1" fill="#3a2a4a"/><rect x="3" y="2" width="2" height="2" fill="#fff"/><rect x="6" y="2" width="2" height="2" fill="#fff"/><rect x="3" y="3" width="1" height="1" fill="#222"/><rect x="6" y="3" width="1" height="1" fill="#222"/><rect x="4" y="4" width="3" height="1" fill="#5a3a5a"/><rect x="2" y="5" width="6" height="5" fill="#d9822b"/><rect x="5" y="8" width="2" height="2" fill="#a99bc4"/><rect x="0" y="6" width="2" height="2" fill="#a99bc4"/><rect x="0" y="5" width="2" height="1" fill="#d9822b"/><rect x="2" y="10" width="6" height="3" fill="#3d3350"/><rect x="2" y="13" width="3" height="1" fill="#222"/><rect x="5" y="13" width="3" height="1" fill="#222"/></svg>',
+b:'<svg viewBox="0 0 12 14" shape-rendering="crispEdges"><rect class="spark" x="7" y="0" width="2" height="2" fill="#ffd23f"/><rect x="7" y="2" width="1" height="2" fill="#b08a5a"/><rect x="3" y="4" width="6" height="1" fill="#22232b"/><rect x="2" y="5" width="8" height="1" fill="#22232b"/><rect x="1" y="6" width="10" height="5" fill="#22232b"/><rect x="2" y="11" width="8" height="1" fill="#22232b"/><rect x="3" y="5" width="2" height="1" fill="#5a5c6b"/><rect x="3" y="7" width="2" height="2" fill="#fff"/><rect x="7" y="7" width="2" height="2" fill="#fff"/><rect x="3" y="8" width="1" height="1" fill="#e23b3b"/><rect x="7" y="8" width="1" height="1" fill="#e23b3b"/><rect x="3" y="6" width="2" height="1" fill="#000"/><rect x="7" y="6" width="2" height="1" fill="#000"/><rect x="5" y="10" width="2" height="1" fill="#ff5c5c"/><rect x="3" y="12" width="2" height="2" fill="#f08c24"/><rect x="7" y="12" width="2" height="2" fill="#f08c24"/></svg>'};
+const STEPS=4;
+function monX(m){const {C}=G.g,from=C-1,to=HX+7;return from-(from-to)*Math.min(m.p,STEPS)/STEPS}
+function renderMons(){const box=$('mons'),{B}=G.g,live=new Set();
+ G.mons.forEach(m=>{const id='mon'+m.id;live.add(id);let el=$(id);if(!el){el=document.createElement('div');el.id=id;el.className='mon';el.innerHTML=MON[m.t];box.appendChild(el);el.style.left=(G.g.C*B)+'px';void el.offsetWidth}
+  const w=m.t==='b'?B*1.05:B*.9,h=B*1.25;el.style.width=w+'px';el.style.height=h+'px';el.style.top=(SKY*B-h)+'px';el.style.left=(monX(m)*B)+'px'});
+ [...box.children].forEach(el=>{if(!live.has(el.id)&&!el.dataset.dying){el.dataset.dying=1;el.classList.add(el.dataset.how||'gone');setTimeout(()=>el.remove(),450)}})}
+function renderProps(){const {B}=G.g;let h='';
+ if(G.torch>0&&G.parts>=3)h+=`<div class="prop" style="left:${(HX+4.55)*B}px;top:${3.1*B}px;width:${B*.5}px;height:${B*.7}px">${ICONS.torch.replace('class="ic"','width="100%" height="100%"')}</div>`;
+ if(owns('dog'))h+=`<div class="prop" style="left:${(HX+6)*B}px;top:${SKY*B-B*.75}px;width:${B*1.05}px;height:${B*.75}px">${ICONS.dog.replace('class="ic"','width="100%" height="100%"')}</div>`;
+ $('props').innerHTML=h}
+function monsterStep(){G.errs=(G.errs||0)+1;const arrived=[];
+ G.mons.forEach(m=>{m.p++;if(m.p>=STEPS)arrived.push(m)});
+ arrived.forEach(m=>{G.mons=G.mons.filter(x=>x!==m);const el=$('mon'+m.id);
+  if(G.torch>0){G.torch--;if(el)el.dataset.how='run';setTimeout(()=>popm('הלפיד הבריח אותו!','ok'),300)}
+  else if(m.t==='b'){addGems(-10);setTimeout(()=>{popm('בום! -10','bad');anim($('stage'),'shake');tone(80,.4,'sawtooth',0,.12)},300)}
+  else{addGems(-5);setTimeout(()=>popm('הזומבי לקח 5 אבנים','bad'),300)}});
+ if(G.errs%2===0&&G.mons.length<3){G.mid=(G.mid||0)+1;G.mons.push({id:G.mid,t:G.errs%6===0?'b':'z',p:0})}
+ save()}
+function defeat(all){if(!G.mons.length)return 0;const list=all?G.mons.slice():[G.mons.slice().sort((a,b)=>b.p-a.p)[0]];
+ G.mons=G.mons.filter(m=>!list.includes(m));list.forEach(m=>{const el=$('mon'+m.id);if(el)el.dataset.how='gone'});addGems(3*list.length);return list.length}
+
 /* ---------- world drawing ---------- */
 function geo(){const W=$('stage').clientWidth||360,C=Math.max(12,Math.round(W/44)),B=W/C,maxLen=Math.max(...G.list.map(x=>x.w.length)),R=SKY+maxLen+2;return {W,C,B,R,M:C-3}}
 function groundTex(r,c){if(r===SKY)return 'grass';if(r<SKY+3)return 'dirt';return ((r*7+c*13)%17===0)?'ore':'stone'}
-function houseCells(k){const m={};HOUSE.slice(0,k).forEach(p=>p.forEach(([r,dx,t])=>m[r+','+(HX+dx)]=t));return m}
+function houseCells(k){const m={},gr=owns('roof');HOUSE.slice(0,k).forEach(p=>p.forEach(([r,dx,t])=>m[r+','+(HX+dx)]=(gr&&t==='brick')?'gold':t));return m}
 function partsDone(){return G.done>=G.list.length?HOUSE.length:Math.floor(G.done/G.list.length*HOUSE.length)}
 function skyColors(t){const mix=(a,b,f)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.substr(i+1,2),16)*(1-f)+parseInt(b.substr(i+1,2),16)*f).toString(16).padStart(2,'0')).join('');
  return t<.5?[mix('#5aa8f5','#6a5fb8',t*2),mix('#bfe3ff','#ffb070',t*2)]:[mix('#6a5fb8','#0b1030',(t-.5)*2),mix('#ffb070','#3a2c5a',(t-.5)*2)]}
@@ -252,31 +337,32 @@ function draw(){if(!G.list||!G.ch)return;const g=geo(),{C,B,R,M}=g,st=$('stage')
  $('world').innerHTML=h;G.fresh=null;
  const mi=$('miner'),mh=B*1.25;mi.style.width=(B*.98)+'px';mi.style.height=mh+'px';mi.style.left=(M*B)+'px';mi.style.top=((SKY+G.pos)*B-mh)+'px';
  const s=Math.min(40,Math.max(28,B*.9));$('bar').style.bottom=(B*.35)+'px';
+renderMons();renderProps();
  $('bar').innerHTML=G.ch.map((c,k)=>`<div class="slot${k<G.pos?' on':''}" style="width:${s}px;height:${s}px;font-size:${s*.62}px">${k<G.pos?c:''}</div>`).join('')}
 const ro=new ResizeObserver(()=>{if(!$('game').classList.contains('hide'))draw()});ro.observe($('stage'));
 
 /* ---------- game ---------- */
-function start(list,intro){G={list:shuf(list),i:0,done:0,parts:0,gems:0,night:0,miss:[],hint:$('hintOn').checked,adult:$('adultOn').checked};
- G.nightMax=Math.max(8,Math.round(G.list.length*1.5));$('gems').textContent=0;
+function start(list,intro){G={list:shuf(list),i:0,done:0,parts:0,earned:0,night:0,miss:[],mons:[],torch:0,errs:0,mid:0,over:false,hint:$('hintOn').checked,adult:$('adultOn').checked};
+ G.nightMax=Math.max(8,Math.round(G.list.length*1.5));showBank();
  $('intro').classList.toggle('hide',!intro);$('play').classList.remove('hide');$('end').classList.add('hide');show('game');newWord();if(!intro)sayW()}
 $('goBtn').onclick=()=>{$('intro').classList.add('hide');tone(523,.12,'triangle');sayW()};
 function newWord(){const x=G.list[G.i];G.x=x;G.ch=[...x.w];G.pos=0;G.wrong=0;G.err=0;G.busy=false;G.ghost=false;
  $('wordTag').textContent=`מילה ${G.i+1} מתוך ${G.list.length}`;$('adult').classList.toggle('hide',!G.adult);$('adult').textContent='למבוגר: '+x.n;
- msg('הקשב למילה והתחל להקליד','');draw()}
+ msg('הקשב למילה והתחל להקליד','');draw();save()}
 function sayW(slow){if(G.x)speak(G.x.n,slow?.65:1)}
 function msg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+(c||'')}
 function popm(t,c){const p=document.createElement('div');p.className='popmsg '+c;p.textContent=t;$('stage').appendChild(p);setTimeout(()=>p.remove(),1000)}
 function anim(el,cls){if(!el)return;el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls)}
-function addGems(n){G.gems=Math.max(0,G.gems+n);$('gems').textContent=G.gems}
+function addGems(n){if(n>0)G.earned=(G.earned||0)+n;bank=Math.max(0,bank+n);store.set('bank',bank);showBank()}
 function bits(k,tx){const {B,M}=G.g,x=M*B+B/2,y=(SKY+k)*B+B/2,cols=tx==='grass'?GREEN.concat(DIRT):tx==='dirt'?DIRT:tx==='ore'?['#ff5c93','#8a8a8a']:STONE;
  for(let i=0;i<9;i++){const d=document.createElement('div');d.className='bit';const s=B*.18;d.style.cssText=`left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${cols[i%cols.length]};--x:${(Math.random()-.5)*B*2.4}px;--y:${(Math.random()-.3)*B*1.8}px`;$('stage').appendChild(d);setTimeout(()=>d.remove(),720)}}
-function typeL(c){if(G.busy||!G.x||!$('choice').classList.contains('hide')||!$('intro').classList.contains('hide'))return;const exp=G.ch[G.pos];
+function typeL(c){if(G.busy||!G.x||!$('choice').classList.contains('hide')||!$('intro').classList.contains('hide')||!$('shop').classList.contains('hide'))return;const exp=G.ch[G.pos];
  if(c===exp){good(G.wrong===0?2:0);return}
  G.wrong++;G.err++;G.night++;sBad();anim($('m'+G.pos),'shake');anim($('miner'),'shake');popm('אופס!','bad');
  const last=G.pos===G.ch.length-1;
  if(norm(c)===norm(exp)&&c!==exp)msg(last?'כמעט! בסוף מילה כותבים אות סופית':'כמעט! אות סופית כותבים רק בסוף המילה','bad');
  else msg('הבלוק לא נשבר. הקשב שוב למילה ונסה שוב','bad');
- setTimeout(draw,380);
+ monsterStep();setTimeout(draw,380);
  if(G.hint&&G.wrong>=2)setTimeout(choice,500);else if(G.wrong>=2)setTimeout(()=>sayW(true),400)}
 function good(p){const k=G.pos;anim($('miner'),'dig');setTimeout(()=>{bits(k,groundTex(SKY+k,G.g.M));sDig(k)},120);
  G.pos++;G.wrong=0;G.ghost=false;addGems(p);setTimeout(draw,150);
@@ -286,21 +372,26 @@ function choice(){const exp=G.ch[G.pos];let o=[exp,...(SIM[exp]||[]),UNFIN[exp],
  o=shuf(o.slice(0,4));$('choices').innerHTML=o.map(c=>`<button class="ch" data-c="${c}">${c}</button>`).join('');$('choice').classList.remove('hide');sayW(true)}
 $('choices').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;
  if(b.dataset.c===G.ch[G.pos]){$('choice').classList.add('hide');good(0)}else{b.classList.add('bad');b.disabled=true;sBad()}});
-function winWord(){const clean=G.err===0;addGems(clean?10:3);if(!clean)G.miss.push(G.x);sWin();popm(clean?'מושלם!':'כל הכבוד!','ok');msg(`חצבת את המילה: ${G.x.w}`,'ok');
+function winWord(){const clean=G.err===0;addGems(clean?10:3);if(!clean)G.miss.push(G.x);sWin();
+ let k=0;if(clean)k=defeat(owns('sword'));else if(owns('dog'))k=defeat(false);
+ popm(k?(k>1?`גירשת ${k} מפלצות!`:'גירשת מפלצת!'):(clean?'מושלם!':'כל הכבוד!'),'ok');msg(`חצבת את המילה: ${G.x.w}`+(k?' והמפלצות ברחו!':''),'ok');setTimeout(draw,50);
  G.done++;const before=G.parts,after=partsDone();const {B,M}=G.g;
  if(after>before){const cells=HOUSE.slice(before,after).flat(),[r,dx,tx]=cells[0],f=document.createElement('div');f.className='fly';
   f.style.cssText=`left:${M*B}px;top:${(SKY+G.ch.length-1)*B}px;width:${B}px;height:${B}px;background-image:url(${T[tx]})`;$('stage').appendChild(f);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.left=((HX+dx)*B)+'px';f.style.top=(r*B)+'px'}));
   setTimeout(()=>{f.remove();G.parts=after;G.fresh=cells.map(([r,dx])=>r+','+(HX+dx));draw();tone(392,.1,'square');tone(587,.14,'square',.08)},900)}
  setTimeout(()=>{G.i++;if(G.i>=G.list.length)return finish();newWord();sayW()},2100)}
-function finish(){G.x=null;G.busy=true;$('play').classList.add('hide');const m=G.miss,beforeNight=G.night<G.nightMax;
+function finish(){G.x=null;G.busy=true;G.over=true;G.mons=[];draw();store.set('save',null);try{localStorage.removeItem('mine_save')}catch(e){}$('play').classList.add('hide');const m=G.miss,beforeNight=G.night<G.nightMax;
  $('end').innerHTML=`<h2 style="font-size:30px;color:var(--sun)">${beforeNight?'הבית מוכן לפני הלילה!':'הבית מוכן, ובדיוק ירד הלילה!'}</h2>
- <p class="note">חצבת את כל המילים ובנית בית שלם.</p><div class="big">${G.gems}</div><p class="note">אבני חן</p>
+ <p class="note">חצבת את כל המילים ובנית בית שלם.</p><div class="big">+${G.earned}</div><p class="note">אבני חן במשחק הזה. בסך הכול יש לך ${bank} אבנים לחנות.</p>
  ${m.length?`<p>מילים שכדאי לתרגל עוד פעם:</p><div class="miss">${m.map(x=>`<span>${x.w}</span>`).join('')}</div>`:'<p style="font-weight:800;font-size:20px">כל המילים נכתבו בלי אף טעות. אלוף החוצבים!</p>'}
- <div class="row">${m.length?'<button class="btn go" id="redo">לתרגל רק אותן</button>':''}<button class="btn ${m.length?'':'go'}" id="replay">עוד סיבוב</button><button class="btn" id="back">לשנות מילים</button></div>`;
+ <div class="row">${m.length?'<button class="btn go" id="redo">לתרגל רק אותן</button>':''}<button class="btn ${m.length?'':'go'}" id="replay">עוד סיבוב</button><button class="btn" id="shopEnd">לחנות</button><button class="btn" id="back">לשנות מילים</button></div>`;
  $('end').classList.remove('hide');sWin();
- $('replay').onclick=()=>start(parse(),false);$('back').onclick=()=>show('setup');if($('redo'))$('redo').onclick=()=>start(m,false)}
+ $('replay').onclick=()=>start(parse(),false);$('back').onclick=()=>{showResume();show('setup')};$('shopEnd').onclick=openShop;if($('redo'))$('redo').onclick=()=>start(m,false)}
 $('againBtn').onclick=()=>sayW(false);$('slowBtn').onclick=()=>sayW(true);
+showBank();applyLook();showResume();
+if(gift){const gm=$('testMsg');gm.textContent='מתנה: קיבלת 150 אבני חן לחנות!';gm.className='msg ok'}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 $('hintBtn').onclick=()=>{if(G.busy||!G.x)return;addGems(-5);G.ghost=true;draw();msg('הנה רמז: האות מופיעה על הבלוק','');setTimeout(()=>{G.ghost=false;draw()},1600)};
 }
 </script>
